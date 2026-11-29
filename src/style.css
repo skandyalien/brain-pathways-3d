@@ -35,10 +35,10 @@ border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .view canvas:active{cursor:grabbing}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;left:12px;top:-12px;font:600 12.5px/1 var(--sf);color:#fff;padding:5px 9px 5px 8px;border-radius:999px;background:rgba(20,20,26,.6);
-backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);white-space:nowrap;transition:opacity .35s var(--ease);opacity:0;display:flex;gap:6px;align-items:center}
+.lab{position:absolute;left:12px;top:-12px;font:600 12.5px/1 var(--sf);color:#fff;padding:5px 9px 5px 8px;border-radius:999px;background:rgba(18,19,26,.82);
+border:1px solid rgba(255,255,255,.14);white-space:nowrap;transition:opacity .35s var(--ease);opacity:0;display:flex;gap:6px;align-items:center}
 .lab::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,#fff)}
-.tip{position:absolute;left:0;top:0;pointer-events:none;font:600 13px var(--sf);padding:6px 10px;border-radius:10px;background:rgba(20,20,26,.78);backdrop-filter:blur(12px);
+.tip{position:absolute;left:0;top:0;pointer-events:none;font:600 13px var(--sf);padding:6px 10px;border-radius:10px;background:rgba(18,19,26,.88);
 border:1px solid rgba(255,255,255,.12);opacity:0;transition:opacity .2s;white-space:nowrap;z-index:3}
 .intro{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4;transition:opacity 1s var(--ease)}
 .intro div{text-align:center;display:grid;gap:8px;animation:rise 1.2s var(--ease) both}
@@ -218,7 +218,7 @@ html[data-mode=light] body{background:#eceef4}
 html[data-mode=light] .glass{border-color:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 44px rgba(30,35,60,.14),0 2px 6px rgba(30,35,60,.06)}
 html[data-mode=light] .tabs button[aria-selected=true],html[data-mode=light] .seg button[aria-selected=true],html[data-mode=light] .states button[aria-pressed=true]{color:#000}
 html[data-mode=light] .ind,html[data-mode=light] .seg i,html[data-mode=light] .states button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06)}
-html[data-mode=light] .lab,html[data-mode=light] .tip{background:rgba(255,255,255,.82);color:#1d1d1f;border-color:rgba(0,0,0,.08)}
+html[data-mode=light] .lab,html[data-mode=light] .tip{background:rgba(255,255,255,.95);color:#1d1d1f;border-color:rgba(0,0,0,.08)}
 html[data-mode=light] .list,html[data-mode=light] .cells,html[data-mode=light] .card,html[data-mode=light] .stats div,html[data-mode=light] .opt,html[data-mode=light] .syncard{background:rgba(255,255,255,.7)}
 html[data-mode=light] .row:hover{background:rgba(0,0,0,.03)}
 html[data-mode=light] .dock button[aria-pressed=true]{color:#0A84FF;background:rgba(10,132,255,.14)}
@@ -230,7 +230,7 @@ html[data-mode=light] .intro b{color:#1d1d1f}
 @keyframes inR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes shine{to{background-position:-220% 0}}
 
 @media(max-width:860px){
@@ -263,4 +263,13 @@ body.sub .callout{top:128px}
  .subtabs{position:static;left:auto;right:auto;margin:10px 10px 0;padding:0 0 2px}
  .subtabs button{min-height:30px;font-size:12.5px}
  .callout,body.lo .callout{top:10px}
+}
+/* Touch devices (iOS especially) paint a backdrop-filtered panel over a moving
+   WebGL canvas as a solid black rectangle. Use opaque panels there instead. */
+@media(hover:none),(max-width:860px){
+ .glass,.subtabs button{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .glass{background:rgba(22,23,30,.94)}
+ .subtabs button{background:rgba(22,23,30,.92)}
+ html[data-mode=light] .glass{background:rgba(252,252,254,.96)}
+ html[data-mode=light] .subtabs button{background:rgba(252,252,254,.94)}
 }

@@ -74,8 +74,14 @@ function medEffects(r) {
 /* ---------- renderer ---------- */
 const stage = $('#stage'), cv = $('#cv'), labelsEl = $('#labels');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+const TOUCH = matchMedia('(hover:none)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 1.75));
 renderer.localClippingEnabled = true;
+// A lost WebGL context leaves a black canvas. Pause drawing, ask for it back.
+let ctxLost = false;
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ctxLost = true; setTimeout(() => { try { renderer.forceContextRestore(); } catch (err) { } }, 250); }, false);
+cv.addEventListener('webglcontextrestored', () => { ctxLost = false; size(); }, false);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) size(); });
 const scene = new THREE.Scene();
 const bgTex = stops => {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
@@ -606,6 +612,7 @@ const clock = new THREE.Clock(), tmp = new THREE.Vector3();
 const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
 function frame() {
   requestAnimationFrame(frame);
+  if (ctxLost) return;
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, now = performance.now();
   // anatomy fades (staggered intro)
   for (const o of Object.values(ST)) {
