@@ -273,3 +273,41 @@ body.sub .callout{top:128px}
  html[data-mode=light] .glass{background:rgba(252,252,254,.96)}
  html[data-mode=light] .subtabs button{background:rgba(252,252,254,.94)}
 }
+/* theme menu */
+.thmenu{position:fixed;top:80px;right:12px;z-index:9;padding:6px;border-radius:18px;display:grid;gap:2px;min-width:186px;animation:pop .3s var(--spring)}
+.thmenu[hidden]{display:none}
+.thmenu button{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 14px var(--sf);cursor:pointer;text-align:left;transition:background .18s}
+.thmenu button i{width:14px;height:14px;border-radius:50%;background:var(--c);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.thmenu button:hover{background:var(--fill)}
+.thmenu button[aria-pressed=true]{background:var(--fill2);font-weight:600}
+
+/* signature, bottom right of the 3D view */
+.sig{position:absolute;right:430px;bottom:74px;z-index:4;pointer-events:none;display:flex;align-items:baseline;gap:7px;animation:sigpulse 4.5s var(--ease) infinite}
+.sig span{font:500 10.5px var(--sf);letter-spacing:.26em;text-transform:uppercase;color:var(--faint)}
+.sig b{font:700 17px var(--sfd);letter-spacing:.02em;color:#fff;
+text-shadow:0 0 6px rgba(255,107,139,.55),0 0 18px rgba(142,142,245,.5),0 0 38px rgba(100,200,240,.35)}
+@keyframes sigpulse{0%,100%{opacity:.72}50%{opacity:1}}
+html[data-mode=light] .sig b{color:#1d1d1f;text-shadow:0 0 10px rgba(255,107,139,.45),0 0 26px rgba(142,142,245,.35)}
+
+
+/* extra themes */
+html[data-theme=nebula] body{background:#03010a}
+html[data-theme=ocean] body{background:#01070a}
+html[data-theme=nebula] .glass{background:rgba(26,19,48,.72)}
+html[data-theme=ocean] .glass{background:rgba(10,33,42,.72)}
+html[data-theme=paper]{--ink:#2d2619;--mute:rgba(74,62,42,.72);--faint:rgba(74,62,42,.42);--line:rgba(60,45,20,.12);--fill:rgba(120,100,60,.12);--fill2:rgba(120,100,60,.2);--glass:rgba(255,252,244,.72);--card-bg:#f7f1e4}
+html[data-theme=paper] body{background:#efe6d4}
+html[data-theme=paper] .sig b{color:#2d2619}
+@media(hover:none),(max-width:860px){
+ html[data-theme=nebula] .glass{background:rgba(20,14,40,.94)}
+ html[data-theme=ocean] .glass{background:rgba(8,26,34,.94)}
+ html[data-theme=paper] .glass{background:rgba(255,251,242,.96)}
+}
+@media(max-width:860px){ .thmenu{top:56px;right:10px} .sig{right:14px;bottom:64px} .sig b{font-size:15px} }
+/* the 3D backdrop lives in CSS now: a background texture inside the scene and
+   the glow pass together paint a black rectangle on some GPUs */
+.view{background:#000}
+html[data-theme=nebula] .view{background:radial-gradient(circle at 58% 43%,#3a1f7a 0%,#150b33 52%,#05030f 100%)}
+html[data-theme=ocean] .view{background:radial-gradient(circle at 58% 43%,#0d5a70 0%,#062430 52%,#010a10 100%)}
+html[data-theme=light] .view{background:radial-gradient(circle at 58% 43%,#fff 0%,#eef0f6 55%,#d9dde8 100%)}
+html[data-theme=paper] .view{background:radial-gradient(circle at 58% 43%,#fffdf6 0%,#f6efe1 55%,#e6dac2 100%)}

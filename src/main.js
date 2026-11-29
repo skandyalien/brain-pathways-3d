@@ -73,26 +73,36 @@ function medEffects(r) {
 
 /* ---------- renderer ---------- */
 const stage = $('#stage'), cv = $('#cv'), labelsEl = $('#labels');
-const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
 const TOUCH = matchMedia('(hover:none)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 1.75));
 renderer.localClippingEnabled = true;
+renderer.setClearColor(0x000000, 0);
 // A lost WebGL context leaves a black canvas. Pause drawing, ask for it back.
 let ctxLost = false;
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ctxLost = true; setTimeout(() => { try { renderer.forceContextRestore(); } catch (err) { } }, 250); }, false);
 cv.addEventListener('webglcontextrestored', () => { ctxLost = false; size(); }, false);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) size(); });
 const scene = new THREE.Scene();
-const bgTex = stops => {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-  const r = g.createRadialGradient(300, 220, 10, 256, 256, 430);
-  stops.forEach(([o, col]) => r.addColorStop(o, col));
-  g.fillStyle = r; g.fillRect(0, 0, 512, 512);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-};
-const BG_DARK = new THREE.Color(0x000000), BG_LIGHT = bgTex([[0, '#ffffff'], [.55, '#eef0f6'], [1, '#d9dde8']]);
-scene.background = BG_DARK;
-let light = (() => { try { const v = localStorage.getItem('bp-mode'); if (v) return v === 'light'; } catch (e) { } return false; })();
+const THEMES = [
+  { k: 'midnight', name: 'Midnight', light: 0, stars: 1, dot: '#000000', g: ['#0a0a12', '#050509', '#000000'] },
+  { k: 'nebula', name: 'Nebula', light: 0, stars: 1, dot: '#2b1a5e', g: ['#3a1f7a', '#150b33', '#05030f'] },
+  { k: 'ocean', name: 'Deep ocean', light: 0, stars: 1, dot: '#0b3a4a', g: ['#0d5a70', '#062430', '#010a10'] },
+  { k: 'light', name: 'Daylight', light: 1, stars: 0, dot: '#e7eaf2', g: ['#ffffff', '#eef0f6', '#d9dde8'] },
+  { k: 'paper', name: 'Paper', light: 1, stars: 0, dot: '#efe3cc', g: ['#fffdf6', '#f6efe1', '#e6dac2'] }
+];
+const TH = Object.fromEntries(THEMES.map(t => [t.k, t]));
+let theme = (() => { try { const v = localStorage.getItem('bp-theme'); if (v && TH[v]) return v; const m = localStorage.getItem('bp-mode'); if (m === 'light') return 'light'; } catch (e) { } return 'midnight'; })();
+let light = !!TH[theme].light;
+scene.background = null;
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { c1: { value: new THREE.Color('#0a0a12') }, c2: { value: new THREE.Color('#050509') }, c3: { value: new THREE.Color('#000000') }, ar: { value: 1 } },
+  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+  fragmentShader: 'varying vec2 vU; uniform vec3 c1, c2, c3; uniform float ar; void main(){ vec2 p = vU - vec2(.58, .57); p.x *= ar; float d = clamp(length(p) / .86, 0.0, 1.0); vec3 c = d < .5 ? mix(c1, c2, d / .5) : mix(c2, c3, (d - .5) / .5); gl_FragColor = vec4(c, 1.0); }',
+  depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide
+});
+const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+bgMesh.frustumCulled = false; bgMesh.renderOrder = -999; scene.add(bgMesh);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
 scene.environmentIntensity = .6;
 scene.add(new THREE.AmbientLight(0x9aa0ff, .5));
@@ -539,14 +549,24 @@ callout.addEventListener('click', e => {
   refreshCallout(); if (!layersEl.hidden) layersEl.innerHTML = layersHTML();
 });
 function applyTheme() {
+  const T = TH[theme] || TH.midnight; light = !!T.light;
   document.documentElement.dataset.mode = light ? 'light' : 'dark';
-  scene.background = light ? BG_LIGHT : BG_DARK; if (stars) stars.visible = !light; bloom.enabled = !light;
+  document.documentElement.dataset.theme = T.k;
+  const g = T.g || ['#0a0a12', '#050509', '#000000'];
+  bgMat.uniforms.c1.value.set(g[0]); bgMat.uniforms.c2.value.set(g[1]); bgMat.uniforms.c3.value.set(g[2]);
+  if (stars) stars.visible = !!T.stars; bloom.enabled = !light;
   for (const o of Object.values(ST)) o.mat.uniforms.lm.value = light ? 1 : 0;
   for (const P of ALLP) { const m = P.pts.material; m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.color.copy(hdr(P.col, light ? .9 : 1.7)); m.needsUpdate = true; }
-  const b = $('#bTheme'); b.innerHTML = light ? IC.moon : IC.sun; b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); b.title = b.getAttribute('aria-label');
-  try { localStorage.setItem('bp-mode', light ? 'light' : 'dark'); } catch (e) { }
+  const b = $('#bTheme'); b.innerHTML = light ? IC.moon : IC.sun; b.setAttribute('aria-label', 'Theme: ' + T.name); b.title = 'Theme — ' + T.name;
+  const menu = $('#thmenu');
+  if (menu) menu.innerHTML = THEMES.map(t => `<button data-th="${t.k}" aria-pressed="${t.k === T.k}"><i style="--c:${t.dot}"></i>${t.name}</button>`).join('');
+  try { localStorage.setItem('bp-theme', T.k); localStorage.setItem('bp-mode', light ? 'light' : 'dark'); } catch (e) { }
 }
-$('#bTheme').addEventListener('click', () => { light = !light; applyTheme(); if (stopSyn && tab !== 'about') { } });
+function themeMenu(open) { const m = $('#thmenu'); m.hidden = open === undefined ? !m.hidden : !open; $('#bTheme').setAttribute('aria-expanded', !m.hidden); }
+$('#bTheme').addEventListener('click', e => { e.stopPropagation(); themeMenu(); });
+$('#thmenu').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; theme = b.dataset.th; applyTheme(); themeMenu(false); });
+addEventListener('click', e => { const m = $('#thmenu'); if (!m.hidden && !e.target.closest('#thmenu,#bTheme')) themeMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') themeMenu(false); });
 function setCut(v) { cutOn = v; for (const o of Object.values(ST)) { o.mat.clippingPlanes = o.cut && cutOn ? CUT : null; o.mat.needsUpdate = true; } $('#bCut').setAttribute('aria-pressed', cutOn); }
 $('#bCut').addEventListener('click', () => setCut(!cutOn));
 $('#bReset').addEventListener('click', () => { goalT = HOME.clone(); goalD = baseD; const d = HOMEDIR.clone().multiplyScalar(cam.position.distanceTo(ctl.target)); camSweep = { from: cam.position.clone().sub(ctl.target), to: d, t: 0 }; });
@@ -594,7 +614,7 @@ ctl.addEventListener('start', () => {
 /* ---------- layout ---------- */
 function size() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-  renderer.setSize(w, h, false); composer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio()); cam.aspect = w / h;
+  renderer.setSize(w, h, false); bgMat.uniforms.ar.value = w / h; composer.setSize(w, h); composer.setPixelRatio(renderer.getPixelRatio()); cam.aspect = w / h;
   let free = w;
   if (!small()) {
     const R = sheet.getBoundingClientRect().left; free = R - 70;
