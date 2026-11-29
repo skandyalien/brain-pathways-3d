@@ -90,7 +90,7 @@ const bgTex = stops => {
   g.fillStyle = r; g.fillRect(0, 0, 512, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
-const BG_DARK = bgTex([[0, '#16172a'], [.5, '#0a0b15'], [1, '#040409']]), BG_LIGHT = bgTex([[0, '#ffffff'], [.55, '#eef0f6'], [1, '#d9dde8']]);
+const BG_DARK = new THREE.Color(0x000000), BG_LIGHT = bgTex([[0, '#ffffff'], [.55, '#eef0f6'], [1, '#d9dde8']]);
 scene.background = BG_DARK;
 let light = (() => { try { const v = localStorage.getItem('bp-mode'); if (v) return v === 'light'; } catch (e) { } return false; })();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;

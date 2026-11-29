@@ -10,7 +10,7 @@
 --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--sfd:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{color:var(--ink);font:15px/1.47 var(--sf);letter-spacing:-.01em;background:#05060d;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{color:var(--ink);font:15px/1.47 var(--sf);letter-spacing:-.01em;background:#000;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:2px solid #0A84FF;outline-offset:2px;border-radius:10px}
