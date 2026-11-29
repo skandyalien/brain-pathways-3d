@@ -111,6 +111,7 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, cam));
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .5, .45, .7);
 composer.addPass(bloom); composer.addPass(new OutputPass());
+const POST = !TOUCH;
 
 let stars;
 const dot = (() => {
@@ -210,11 +211,11 @@ for (const Sy of SYSL) {
     const P = Sy.pathways[id]; Object.assign(P, { id, sys: Sy, curves: [], vis: 0, target: 0, phase: Math.random() * 10, rate: 1, goal: 1, nodes: new Set(), ring: null });
     const starts = new Set(), ends = new Set();
     P.coreM = new THREE.MeshBasicMaterial({ color: hdr(P.col, 1.2), transparent: true, opacity: 0 });
-    P.sheathM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: P.col, emissiveIntensity: .08, roughness: .05, clearcoat: 1, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: 1.3 });
+    P.sheathM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: P.col, emissiveIntensity: TOUCH ? .22 : .08, roughness: .05, clearcoat: 1, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: 1.3 });
     for (const [a, b] of P.br) {
       const cu = curveFor(a, b), r = P.minor ? .02 : .028;
-      const core = new THREE.Mesh(new THREE.TubeGeometry(cu, 80, r, 10), P.coreM); core.renderOrder = 13;
-      const sh = new THREE.Mesh(new THREE.TubeGeometry(cu, 80, r * 2.8, 18), P.sheathM); sh.renderOrder = 14;
+      const core = new THREE.Mesh(new THREE.TubeGeometry(cu, TOUCH ? 44 : 80, r, TOUCH ? 6 : 10), P.coreM); core.renderOrder = 13;
+      const sh = new THREE.Mesh(new THREE.TubeGeometry(cu, TOUCH ? 44 : 80, r * 2.8, TOUCH ? 10 : 18), P.sheathM); sh.renderOrder = 14;
       Sy.group.add(core, sh);
       P.curves.push({ lut: cu.getSpacedPoints(200), len: cu.getLength() });
       starts.add(a); ends.add(b);
@@ -605,7 +606,7 @@ function size() {
   if (Math.abs(fit - baseD) > .3) { baseD = fit; if (!sel) goalD = baseD; }
   moveInd();
 }
-new ResizeObserver(size).observe(document.body);
+new ResizeObserver(size).observe(document.body); new ResizeObserver(size).observe(stage);
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), tmp = new THREE.Vector3();
@@ -685,7 +686,7 @@ function frame() {
     if (goalD) { const d = cam.position.clone().sub(ctl.target), L = d.length(); d.setLength(L + (goalD - L) * .07); cam.position.copy(ctl.target).add(d); if (Math.abs(L - goalD) < .01) goalD = null; }
     if (camSweep) { camSweep.t = Math.min(1, camSweep.t + dt * 1.4); const L = cam.position.distanceTo(ctl.target); const d = camSweep.from.clone().normalize().lerp(camSweep.to.clone().normalize(), ease(camSweep.t)).setLength(L); cam.position.copy(ctl.target).add(d); if (camSweep.t >= 1) camSweep = null; }
   }
-  ctl.update(); composer.render();
+  ctl.update(); if (POST) composer.render(); else renderer.render(scene, cam);
 }
 
 applyTheme();
